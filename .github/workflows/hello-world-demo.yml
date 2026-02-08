@@ -1,0 +1,51 @@
+name: Hello World - AI Research Skills Demo
+
+on:
+  workflow_dispatch:  # Manual trigger from GitHub Actions UI
+    inputs:
+      skill_category:
+        description: 'Skill category to demo (e.g., inference, fine-tuning, evaluation)'
+        required: false
+        default: 'inference'
+        type: choice
+        options:
+          - inference
+          - fine-tuning
+          - evaluation
+          - rag
+
+jobs:
+  hello-world:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install openai
+
+      - name: Run Hello World Demo
+        env:
+          AZURE_OPENAI_KEY: ${{ secrets.AZURE_OPENAI_KEY }}
+          SKILL_CATEGORY: ${{ github.event.inputs.skill_category }}
+        run: python examples/hello-world-demo/demo.py
+
+      - name: List available skills
+        run: |
+          echo "=== Available AI Research Skills ==="
+          for dir in [0-9][0-9]-*/; do
+            echo ""
+            echo "📂 $dir"
+            for skill in "$dir"*/SKILL.md; do
+              if [ -f "$skill" ]; then
+                skill_name=$(echo "$skill" | sed 's|.*/\(.*\)/SKILL.md|\1|')
+                echo "   - $skill_name"
+              fi
+            done
+          done
